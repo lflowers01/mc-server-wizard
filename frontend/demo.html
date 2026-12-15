@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MC Server Wizard - Slate &amp; Emerald Control Deck</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: #0f172a;
+      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      accent-color: #065f46;
+    }
+    h1, .h1, h1.h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    h2, h2.h5 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    ::selection {
+      background-color: #065f46;
+      color: #ffffff;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 1050;
+      padding: 0.75rem 1rem;
+      color: #ffffff;
+      background-color: #0f172a;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 0.375rem;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      left: 0.75rem;
+      top: 0.75rem;
+      color: #ffffff;
+      background-color: #0f172a;
+    }
+    :focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+    .navbar :focus-visible,
+    .skip-link:focus-visible {
+      outline: 3px solid #f8fafc;
+      outline-offset: 2px;
+    }
+    .navbar {
+      color: #f8fafc;
+      background-color: #0f172a;
+      border-bottom: 1px solid #1e293b;
+    }
+    .navbar .navbar-brand,
+    .navbar .nav-link {
+      color: #f8fafc;
+      background-color: #0f172a;
+      font-weight: 600;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: 0.375rem;
+      padding: 0.5rem 0.875rem;
+      transition: background-color 150ms ease-out, color 150ms ease-out;
+    }
+    .navbar .nav-link.active-nav {
+      color: #ffffff;
+      background-color: #065f46;
+    }
+    .navbar .navbar-toggler {
+      color: #ffffff;
+      background-color: #1e293b;
+      border: 1px solid #94a3b8;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .navbar .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+    .deck-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .deck-tab {
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      border: 2px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+    }
+    .deck-tab[aria-selected="true"] {
+      background-color: #065f46;
+      color: #ffffff;
+      border-color: #065f46;
+    }
+    .card,
+    .card-body,
+    .list-group-item {
+      color: #0f172a;
+      background-color: #ffffff;
+    }
+    .card {
+      border: 1px solid #cbd5e1;
+      border-radius: 0.625rem;
+      padding: 1rem;
+    }
+    .card-header,
+    .card-footer {
+      color: #0f172a;
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.875rem 1.125rem;
+      font-weight: 600;
+    }
+    .card-body {
+      padding: 1rem 0.25rem;
+    }
+    .list-group-item {
+      padding: 0.75rem 1rem;
+    }
+    .telemetry-dark {
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 0.625rem;
+      padding: 1rem 1.25rem;
+    }
+    .telemetry-emerald {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #065f46;
+      border-radius: 0.625rem;
+      padding: 1rem 1.25rem;
+    }
+    .telemetry-slate {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.625rem;
+      padding: 1rem 1.25rem;
+    }
+    .telemetry-label-dark {
+      background-color: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .telemetry-label-light {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .telemetry-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .muted-copy {
+      background-color: #f8fafc;
+      color: #334155;
+    }
+    .card-muted-copy {
+      background-color: #ffffff;
+      color: #334155;
+    }
+    .server-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+    .status-running {
+      color: #ffffff;
+      background-color: #14532d;
+    }
+    .status-stopped {
+      color: #ffffff;
+      background-color: #334155;
+    }
+    .btn {
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+    }
+    .btn-primary {
+      color: #ffffff;
+      background-color: #065f46;
+      border: 2px solid #065f46;
+    }
+    .btn-success {
+      color: #ffffff;
+      background-color: #14532d;
+      border: 2px solid #14532d;
+    }
+    .btn-danger {
+      color: #ffffff;
+      background-color: #b91c1c;
+      border: 2px solid #b91c1c;
+    }
+    .btn-outline-primary {
+      color: #0f172a;
+      background-color: #ffffff;
+      border: 2px solid #0f172a;
+    }
+    .btn-outline-secondary {
+      color: #334155;
+      background-color: #ffffff;
+      border: 2px solid #475569;
+    }
+    .btn:disabled {
+      opacity: 1;
+      color: #334155;
+      background-color: #e2e8f0;
+      border-color: #94a3b8;
+    }
+    .engine-pill {
+      min-height: 44px;
+      padding: 0.5rem 0.875rem;
+      border-radius: 0.5rem;
+      border: 2px solid #475569;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+    }
+    .engine-pill[aria-pressed="true"] {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .form-control,
+    .form-select {
+      color: #0f172a;
+      background-color: #ffffff;
+      border: 1px solid #64748b;
+      min-height: 44px;
+    }
+    .jvm-preview,
+    code {
+      background-color: #0f172a;
+      color: #f8fafc;
+      border-radius: 0.375rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    code {
+      padding: 0.15rem 0.45rem;
+    }
+    .jvm-preview {
+      padding: 1rem;
+      margin: 0;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      border: 1px solid #334155;
+    }
+    .table th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .table td {
+      background-color: #ffffff;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    .dialog-card {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 2px solid #0f172a;
+      overscroll-behavior: contain;
+    }
+    .banner-status {
+      color: #065f46;
+      background-color: #ecfdf5;
+      border: 1px solid #065f46;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+    }
+    .banner-error {
+      color: #991b1b;
+      background-color: #fef2f2;
+      border: 1px solid #991b1b;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+    }
+    .icon-svg {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+    @media (hover: hover) {
+      .navbar .nav-link:hover {
+        color: #ffffff;
+        background-color: #1e293b;
+      }
+      .deck-tab:hover {
+        background-color: #f1f5f9;
+        color: #0f172a;
+      }
+      .deck-tab[aria-selected="true"]:hover {
+        background-color: #064e3b;
+        color: #ffffff;
+      }
+      .btn-primary:hover {
+        color: #ffffff;
+        background-color: #064e3b;
+        border-color: #064e3b;
+      }
+      .btn-success:hover {
+        color: #ffffff;
+        background-color: #064e3b;
+        border-color: #064e3b;
+      }
+      .btn-danger:hover {
+        color: #ffffff;
+        background-color: #991b1b;
+        border-color: #991b1b;
+      }
+      .btn-outline-primary:hover {
+        color: #ffffff;
+        background-color: #0f172a;
+        border-color: #0f172a;
+      }
+      .btn-outline-secondary:hover {
+        color: #ffffff;
+        background-color: #334155;
+        border-color: #334155;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .btn:not(:disabled):active,
+      .deck-tab:active,
+      .engine-pill:active {
+        transform: scale(0.96);
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Primary navigation">
+    <div class="container">
+      <a class="navbar-brand" href="#main-content">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"></path>
+          <path d="M3 7l9 5 9-5"></path>
+          <path d="M12 12v10"></path>
+        </svg>
+        <span>MC Server Wizard</span>
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNav"
+        aria-controls="navbarNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="navbar-toggler-icon" aria-hidden="true"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item">
+            <a class="nav-link active-nav" href="#panel-dashboard" data-tab-target="dashboard" aria-current="page">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#panel-install" data-tab-target="install">Install 26.4 Server</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#panel-plugins" data-tab-target="plugins">Plugins</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#panel-backups" data-tab-target="backups">Atomic Backups</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" tabindex="-1" class="container mt-4 pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <h1 class="h2 mb-1">Slate &amp; Emerald Control Deck</h1>
+        <p class="mb-0 muted-copy">Standalone interactive preview for Minecraft 26.4 (Java 25 LTS) and 1.21.11 (Java 21 LTS).</p>
+      </div>
+      <span id="status-badge" class="server-status status-running">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="12" r="6"></circle>
+        </svg>
+        <span id="status-text">Running</span>
+      </span>
+    </div>
+
+    <div class="deck-tabs" role="tablist" aria-label="Control Deck views">
+      <button id="tab-dashboard" class="deck-tab" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="panel-dashboard" data-tab="dashboard">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+      <button id="tab-install" class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-install" data-tab="install">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Install 26.4 Server</span>
+      </button>
+      <button id="tab-plugins" class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-plugins" data-tab="plugins">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 22v-5"></path>
+          <path d="M9 8V2"></path>
+          <path d="M15 8V2"></path>
+          <path d="M18 8v5a6 6 0 0 1-12 0V8z"></path>
+        </svg>
+        <span>Plugins</span>
+      </button>
+      <button id="tab-backups" class="deck-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-backups" data-tab="backups">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        <span>Atomic Backups</span>
+      </button>
+    </div>
+
+    <div id="demo-status-region" role="status" aria-live="polite" class="mb-3"></div>
+    <div id="demo-error-region" role="alert" aria-live="assertive" class="mb-3"></div>
+
+    <section id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="telemetry-dark">
+            <div class="telemetry-label-dark">Active Release</div>
+            <div id="info-version" class="telemetry-value">26.4</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="telemetry-emerald">
+            <div class="small fw-semibold">Java Runtime</div>
+            <div id="info-java" class="telemetry-value">Java 25 LTS</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="telemetry-slate">
+            <div class="telemetry-label-light">Allocated RAM</div>
+            <div id="info-memory" class="telemetry-value">4 GB</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="telemetry-slate">
+            <div class="telemetry-label-light">Server Port</div>
+            <div id="info-port" class="telemetry-value">25565</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h2 class="h5 mb-0">Server Workspace Telemetry</h2>
+              <span id="info-engine" class="badge status-running">Paper</span>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <p class="mb-2"><strong>World Directory:</strong> world</p>
+                  <p class="mb-0"><strong>Installed Plugins:</strong> <span id="info-plugins" class="tabular">3</span></p>
+                </div>
+                <div class="col-sm-6">
+                  <p class="mb-2"><strong>Snapshots Stored:</strong> <span id="info-backups" class="tabular">2</span></p>
+                  <p class="mb-0"><strong>Reserved Port Guard:</strong> Port 4321 blocked</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
+              <button id="toggle-server-btn" type="button" class="btn btn-danger">
+                <span id="toggle-server-label">Stop Server</span>
+              </button>
+              <button id="restart-btn" type="button" class="btn btn-outline-primary">Restart Server</button>
+              <button id="open-settings-btn" type="button" class="btn btn-primary" aria-expanded="false" aria-controls="settings-panel">
+                Server Properties
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header">
+              <h2 class="h5 mb-0">Quick Actions</h2>
+            </div>
+            <div class="card-body d-grid gap-2">
+              <button id="quick-backup-btn" type="button" class="btn btn-outline-primary">Create Atomic Snapshot</button>
+              <button id="quick-plugins-btn" type="button" class="btn btn-outline-primary">Open Plugin Manager</button>
+              <button id="quick-install-btn" type="button" class="btn btn-outline-primary">Configure 26.4 Install</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="settings-panel" class="card dialog-card mb-4 d-none" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 id="settings-title" class="h5 mb-0">Server Properties (server.properties)</h2>
+          <button id="close-settings-btn" type="button" class="btn btn-outline-primary btn-sm">Close (Esc)</button>
+        </div>
+        <div class="card-body">
+          <form id="settings-form" class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="settings-port">Server Port (1024-65535, 4321 reserved)</label>
+              <input id="settings-port" type="number" class="form-control tabular" min="1024" max="65535" value="25565" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="settings-motd">Message of the Day (motd)</label>
+              <input id="settings-motd" type="text" class="form-control" value="MC Server Wizard 26.4">
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+              <button id="cancel-settings-btn" type="button" class="btn btn-outline-secondary">Cancel</button>
+              <button type="submit" class="btn btn-success">Save Properties</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="h5 mb-0">Recent Activity</h2>
+        </div>
+        <div class="card-body">
+          <ul id="activity-list" class="list-group list-group-flush">
+            <li class="list-group-item">Server running Paper 26.4 on Java 25 LTS (port 25565).</li>
+            <li class="list-group-item">Atomic snapshot pre-26.4-upgrade.zip verified with SHA-256.</li>
+            <li class="list-group-item">Plugins LuckPerms, WorldEdit, and Vault loaded.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-install" role="tabpanel" aria-labelledby="tab-install" class="d-none">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h2 class="h5 mb-0">Provision Minecraft 26.4 or 1.21.11 Server</h2>
+        </div>
+        <div class="card-body">
+          <form id="install-form" novalidate>
+            <div class="mb-3">
+              <div class="form-label fw-semibold">Server Engine</div>
+              <div class="d-flex flex-wrap gap-2" role="group" aria-label="Select server engine">
+                <button type="button" class="engine-pill" data-engine="Paper" aria-pressed="true">Paper</button>
+                <button type="button" class="engine-pill" data-engine="Purpur" aria-pressed="false">Purpur</button>
+                <button type="button" class="engine-pill" data-engine="Spigot" aria-pressed="false">Spigot</button>
+                <button type="button" class="engine-pill" data-engine="Vanilla" aria-pressed="false">Vanilla</button>
+                <button type="button" class="engine-pill" data-engine="Pufferfish" aria-pressed="false">Pufferfish</button>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold" for="demo-mc-version">Minecraft Version &amp; Required Java</label>
+                <select id="demo-mc-version" class="form-select">
+                  <option value="26.4" selected>26.4 (Java 25 LTS)</option>
+                  <option value="26.3">26.3 (Java 25 LTS)</option>
+                  <option value="26.2">26.2 (Java 25 LTS)</option>
+                  <option value="26.1.2">26.1.2 (Java 25 LTS)</option>
+                  <option value="1.21.11">1.21.11 (Java 21 LTS)</option>
+                  <option value="1.20.4">1.20.4 (Java 17 LTS)</option>
+                  <option value="1.16.5">1.16.5 (Java 8)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold" for="demo-server-port">Server Port (1024-65535, 4321 reserved)</label>
+                <input id="demo-server-port" type="number" class="form-control tabular" min="1024" max="65535" value="25565" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold" for="demo-memory-range">Memory Allocation (GB)</label>
+                <input id="demo-memory-range" type="range" class="form-range" min="1" max="64" value="4" aria-valuetext="4 gigabytes">
+                <div class="d-flex justify-content-between small card-muted-copy">
+                  <span>1 GB</span>
+                  <strong id="demo-memory-output" class="tabular">4 GB</strong>
+                  <span>64 GB</span>
+                </div>
+              </div>
+              <div class="col-md-6 d-flex flex-column justify-content-center gap-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="enableGUI">
+                  <label class="form-check-label" for="enableGUI">Enable Server GUI (omit nogui flag)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="acceptEula" required>
+                  <label class="form-check-label" for="acceptEula">I accept the Minecraft EULA (required)</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <div class="form-label fw-semibold">Live JVM Launch Command Preview</div>
+              <pre id="jvm-command-preview" class="jvm-preview">jdk-25/bin/java -Xms4G -Xmx4G -XX:+UseG1GC -jar paper-26.4.jar nogui</pre>
+            </div>
+
+            <div class="mt-4">
+              <button type="submit" class="btn btn-primary">Prepare Server Installation</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-plugins" role="tabpanel" aria-labelledby="tab-plugins" class="d-none">
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="telemetry-dark">
+            <div class="telemetry-label-dark">Installed Total</div>
+            <div id="plugin-stat-total" class="telemetry-value">3</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="telemetry-emerald">
+            <div class="small fw-semibold">Active Enabled</div>
+            <div id="plugin-stat-enabled" class="telemetry-value">2</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="telemetry-slate">
+            <div class="telemetry-label-light">Disabled</div>
+            <div id="plugin-stat-disabled" class="telemetry-value">1</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Quick search presets">
+          <span class="fw-semibold small muted-copy">Quick Search:</span>
+          <button type="button" class="btn btn-outline-secondary btn-sm plugin-preset-btn" data-preset="WorldEdit">WorldEdit</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm plugin-preset-btn" data-preset="LuckPerms">LuckPerms</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm plugin-preset-btn" data-preset="Vault">Vault</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm plugin-preset-btn" data-preset="EssentialsX">EssentialsX</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm plugin-preset-btn" data-preset="CoreProtect">CoreProtect</button>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Filter plugins by source">
+            <span class="fw-semibold small muted-copy">Source:</span>
+            <button type="button" class="btn btn-primary btn-sm plugin-source-btn" data-source="All" aria-pressed="true">All</button>
+            <button type="button" class="btn btn-outline-primary btn-sm plugin-source-btn" data-source="Spigot" aria-pressed="false">Spigot</button>
+            <button type="button" class="btn btn-outline-primary btn-sm plugin-source-btn" data-source="Bukkit" aria-pressed="false">Bukkit</button>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Filter plugins by state">
+            <span class="fw-semibold small muted-copy">State:</span>
+            <button type="button" class="btn btn-primary btn-sm plugin-state-btn" data-state="All" aria-pressed="true">All</button>
+            <button type="button" class="btn btn-outline-primary btn-sm plugin-state-btn" data-state="Enabled" aria-pressed="false">Enabled</button>
+            <button type="button" class="btn btn-outline-primary btn-sm plugin-state-btn" data-state="Disabled" aria-pressed="false">Disabled</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 align-items-start">
+        <div class="col-xl-5">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="h5 mb-0">Catalog Search Results</h2>
+            </div>
+            <div class="card-body">
+              <form id="demo-plugin-search-form" class="row g-2 align-items-end mb-3">
+                <div class="col-sm-8">
+                  <label for="demo-plugin-search" class="form-label fw-semibold">Plugin Name</label>
+                  <input id="demo-plugin-search" type="search" class="form-control" placeholder="e.g. WorldEdit, CoreProtect">
+                </div>
+                <div class="col-sm-4 d-grid">
+                  <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+              </form>
+              <div class="table-responsive">
+                <table class="table align-middle mb-0" aria-label="Simulated plugin catalog">
+                  <thead>
+                    <tr>
+                      <th scope="col">Plugin</th>
+                      <th scope="col">Type</th>
+                      <th scope="col">Version</th>
+                      <th scope="col" class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="demo-catalog-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-7">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h2 class="h5 mb-0">Installed Workspace Plugins</h2>
+              <span id="demo-installed-count" class="badge status-running tabular">3 total</span>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table align-middle mb-0" aria-label="Installed workspace plugins">
+                  <thead>
+                    <tr>
+                      <th scope="col">Name</th>
+                      <th scope="col">Version</th>
+                      <th scope="col">Type</th>
+                      <th scope="col">Size</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="demo-plugins-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-backups" role="tabpanel" aria-labelledby="tab-backups" class="d-none">
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="telemetry-dark">
+            <div class="telemetry-label-dark">Snapshots Stored</div>
+            <div id="backup-stat-count" class="telemetry-value">2</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="telemetry-emerald">
+            <div class="small fw-semibold">Total Archive Size</div>
+            <div id="backup-stat-size" class="telemetry-value">428.50 MB</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="telemetry-slate">
+            <div class="telemetry-label-light">Latest Checksum</div>
+            <div class="mt-1"><code id="backup-stat-sha">8f4c12a9e301</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">
+          <h2 class="h5 mb-0">Create Backup Snapshot</h2>
+        </div>
+        <div class="card-body">
+          <form id="demo-backup-form" class="row g-2 align-items-end">
+            <div class="col-md-9">
+              <label for="demo-backup-label" class="form-label fw-semibold">Backup Label (optional)</label>
+              <input id="demo-backup-label" type="text" class="form-control" placeholder="e.g. pre-26.4-upgrade">
+            </div>
+            <div class="col-md-3 d-grid">
+              <button type="submit" class="btn btn-success">Create Backup</button>
+            </div>
+          </form>
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-3" role="group" aria-label="Quick backup labels">
+            <span class="fw-semibold small card-muted-copy">Quick Labels:</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm backup-label-btn" data-label="pre-26.4-upgrade">pre-26.4-upgrade</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm backup-label-btn" data-label="pre-plugin-change">pre-plugin-change</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm backup-label-btn" data-label="world-checkpoint">world-checkpoint</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="demo-restore-dialog" class="card dialog-card mb-4 d-none" role="dialog" aria-modal="true" aria-labelledby="demo-restore-title" tabindex="-1">
+        <div class="card-body">
+          <h2 id="demo-restore-title" class="h5 mb-2">Confirm Atomic Snapshot Restore</h2>
+          <p id="demo-restore-summary" class="mb-2"></p>
+          <div class="telemetry-slate mb-3">
+            <p class="mb-1"><strong>Atomic staging swap:</strong> Archive contents unpack into a staging folder before swapping into the workspace.</p>
+            <p class="mb-1"><strong>Automatic .rollback recovery:</strong> Any failed swap restores the prior workspace state from .rollback automatically.</p>
+            <p class="mb-0"><strong>Preserved directories:</strong> Existing <code>backups/</code> archives and <code>jdk*</code> runtimes stay untouched.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button id="demo-restore-cancel" type="button" class="btn btn-outline-primary">Cancel (Esc)</button>
+            <button id="demo-restore-confirm" type="button" class="btn btn-success">Confirm Restore</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="h5 mb-0">Stored Snapshots</h2>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0" aria-label="Simulated server backups">
+              <thead>
+                <tr>
+                  <th scope="col">Backup Name</th>
+                  <th scope="col">Size</th>
+                  <th scope="col">SHA-256 Checksum</th>
+                  <th scope="col">Created</th>
+                  <th scope="col" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="demo-backups-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      var JAVA_MAP = {
+        '26.4': { label: 'Java 25 LTS', bin: 'jdk-25/bin/java' },
+        '26.3': { label: 'Java 25 LTS', bin: 'jdk-25/bin/java' },
+        '26.2': { label: 'Java 25 LTS', bin: 'jdk-25/bin/java' },
+        '26.1.2': { label: 'Java 25 LTS', bin: 'jdk-25/bin/java' },
+        '1.21.11': { label: 'Java 21 LTS', bin: 'jdk-21/bin/java' },
+        '1.20.4': { label: 'Java 17 LTS', bin: 'jdk-17/bin/java' },
+        '1.16.5': { label: 'Java 8', bin: 'jdk-8/bin/java' }
+      };
+
+      var running = true;
+      var selectedEngine = 'Paper';
+      var sourceFilter = 'All';
+      var stateFilter = 'All';
+      var catalogQuery = '';
+      var copiedBackupName = '';
+      var pendingRestoreBackup = null;
+      var restoreTriggerEl = null;
+
+      var catalogPlugins = [
+        { name: 'WorldEdit', type: 'Bukkit', version: '7.3.11', sizeMb: 4.82 },
+        { name: 'LuckPerms', type: 'Spigot', version: '5.4.145', sizeMb: 2.15 },
+        { name: 'Vault', type: 'Spigot', version: '1.7.3', sizeMb: 0.34 },
+        { name: 'EssentialsX', type: 'Spigot', version: '2.21.0', sizeMb: 1.94 },
+        { name: 'CoreProtect', type: 'Bukkit', version: '22.4', sizeMb: 1.28 }
+      ];
+
+      var installedPlugins = [
+        { name: 'LuckPerms', type: 'Spigot', version: '5.4.145', sizeMb: 2.15, enabled: true },
+        { name: 'WorldEdit', type: 'Bukkit', version: '7.3.11', sizeMb: 4.82, enabled: true },
+        { name: 'Vault', type: 'Spigot', version: '1.7.3', sizeMb: 0.34, enabled: false }
+      ];
+
+      var backups = [
+        { name: '2026-12-15_10-15-00_pre-26.4-upgrade.zip', sizeMb: 245.4, sha256: '8f4c12a9e30177b21c4409d12ab83c4e91f0a87123bc9021fa7c3d11e2b409aa', created: '2026-12-15 10:15' },
+        { name: '2026-12-14_21-00-00_world-checkpoint.zip', sizeMb: 183.1, sha256: '4d91a03bc72f1908ee3a1149f082c7d41a5e6b90312c88fa10b4c92d81e53c71', created: '2026-12-14 21:00' }
+      ];
+
+      var statusRegion = document.getElementById('demo-status-region');
+      var errorRegion = document.getElementById('demo-error-region');
+      var statusBadge = document.getElementById('status-badge');
+      var statusText = document.getElementById('status-text');
+      var toggleBtn = document.getElementById('toggle-server-btn');
+      var toggleLabel = document.getElementById('toggle-server-label');
+      var activityList = document.getElementById('activity-list');
+      var settingsPanel = document.getElementById('settings-panel');
+      var openSettingsBtn = document.getElementById('open-settings-btn');
+      var settingsPortInput = document.getElementById('settings-port');
+      var versionSelect = document.getElementById('demo-mc-version');
+      var memoryRange = document.getElementById('demo-memory-range');
+      var memoryOutput = document.getElementById('demo-memory-output');
+      var enableGuiBox = document.getElementById('enableGUI');
+      var jvmPreview = document.getElementById('jvm-command-preview');
+      var restoreDialog = document.getElementById('demo-restore-dialog');
+      var restoreCancelBtn = document.getElementById('demo-restore-cancel');
+
+      function announce(message, isError) {
+        statusRegion.innerHTML = '';
+        errorRegion.innerHTML = '';
+        var div = document.createElement('div');
+        div.className = isError ? 'banner-error' : 'banner-status';
+        div.textContent = message;
+        (isError ? errorRegion : statusRegion).appendChild(div);
+      }
+
+      function addActivity(text) {
+        var li = document.createElement('li');
+        li.className = 'list-group-item';
+        li.textContent = text;
+        activityList.prepend(li);
+      }
+
+      function switchTab(tabName, moveFocus) {
+        if (tabName !== 'dashboard' && !settingsPanel.classList.contains('d-none')) {
+          settingsPanel.classList.add('d-none');
+          openSettingsBtn.setAttribute('aria-expanded', 'false');
+          syncModalInert();
+        }
+        if (tabName !== 'backups' && !restoreDialog.classList.contains('d-none')) {
+          restoreDialog.classList.add('d-none');
+          pendingRestoreBackup = null;
+          restoreTriggerEl = null;
+          syncModalInert();
+        }
+        var tabs = document.querySelectorAll('.deck-tab');
+        var panels = document.querySelectorAll('[role="tabpanel"]');
+        var navLinks = document.querySelectorAll('[data-tab-target]');
+        tabs.forEach(function (btn) {
+          var isSel = btn.getAttribute('data-tab') === tabName;
+          btn.setAttribute('aria-selected', String(isSel));
+          btn.setAttribute('tabindex', isSel ? '0' : '-1');
+          if (moveFocus && isSel) btn.focus();
+        });
+        panels.forEach(function (panel) {
+          panel.classList.toggle('d-none', panel.id !== 'panel-' + tabName);
+        });
+        navLinks.forEach(function (link) {
+          var isCurrent = link.getAttribute('data-tab-target') === tabName;
+          link.classList.toggle('active-nav', isCurrent);
+          if (isCurrent) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+        if (!moveFocus && document.activeElement.closest('[role="tabpanel"].d-none')) {
+          var activeTab = document.querySelector('.deck-tab[data-tab="' + tabName + '"]');
+          if (activeTab) activeTab.focus();
+        }
+      }
+
+      var tabElements = Array.prototype.slice.call(document.querySelectorAll('.deck-tab'));
+      tabElements.forEach(function (btn, idx) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'), false);
+        });
+        btn.addEventListener('keydown', function (event) {
+          var nextIdx = -1;
+          if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabElements.length;
+          else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabElements.length) % tabElements.length;
+          else if (event.key === 'Home') nextIdx = 0;
+          else if (event.key === 'End') nextIdx = tabElements.length - 1;
+          if (nextIdx !== -1) {
+            event.preventDefault();
+            switchTab(tabElements[nextIdx].getAttribute('data-tab'), true);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-tab-target]').forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          event.preventDefault();
+          switchTab(link.getAttribute('data-tab-target'));
+        });
+      });
+
+      var engineCompatErrorActive = false;
+
+      function getDemoEngineError(engine, ver) {
+        var parts = String(ver || '').split('.');
+        var major = parseInt(parts[0], 10);
+        var minor = parseInt(parts[1] || '0', 10);
+        var patch = parseInt(parts[2] || '0', 10);
+        if (
+          engine === 'Pufferfish' &&
+          (major !== 1 || minor < 17 || minor > 21 || (minor === 21 && patch > 11))
+        ) {
+          return 'Pufferfish is supported on Minecraft 1.17 through 1.21.11. Select Paper, Purpur, Spigot, or Vanilla for ' + ver + '.';
+        }
+        if (engine === 'Purpur' && major === 1 && minor < 14) {
+          return 'Purpur requires Minecraft 1.14 or newer.';
+        }
+        return '';
+      }
+
+      function updateJvmPreview() {
+        var ver = versionSelect.value;
+        var compatErr = getDemoEngineError(selectedEngine, ver);
+        if (compatErr) {
+          engineCompatErrorActive = true;
+          jvmPreview.textContent = '# Incompatible selection: ' + compatErr;
+          announce(compatErr, true);
+          return;
+        }
+        if (engineCompatErrorActive) {
+          errorRegion.innerHTML = '';
+          engineCompatErrorActive = false;
+        }
+        var javaInfo = JAVA_MAP[ver] || JAVA_MAP['26.4'];
+        var gb = memoryRange.value;
+        var jarName = selectedEngine.toLowerCase() + '-' + ver + '.jar';
+        var guiFlag = enableGuiBox.checked ? '' : ' nogui';
+        jvmPreview.textContent = javaInfo.bin + ' -Xms' + gb + 'G -Xmx' + gb + 'G -XX:+UseG1GC -jar ' + jarName + guiFlag;
+      }
+
+      document.querySelectorAll('.engine-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedEngine = btn.getAttribute('data-engine');
+          document.querySelectorAll('.engine-pill').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          updateJvmPreview();
+        });
+      });
+
+      versionSelect.addEventListener('change', updateJvmPreview);
+      enableGuiBox.addEventListener('change', updateJvmPreview);
+      memoryRange.addEventListener('input', function () {
+        var gb = memoryRange.value;
+        memoryRange.setAttribute('aria-valuetext', gb + ' gigabytes');
+        memoryOutput.textContent = gb + ' GB';
+        updateJvmPreview();
+      });
+
+      function renderStatus() {
+        statusBadge.className = running ? 'server-status status-running' : 'server-status status-stopped';
+        statusText.textContent = running ? 'Running' : 'Stopped';
+        toggleBtn.className = running ? 'btn btn-danger' : 'btn btn-success';
+        toggleLabel.textContent = running ? 'Stop Server' : 'Start Server';
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        running = !running;
+        renderStatus();
+        var msg = running ? 'Server started.' : 'Server stopped.';
+        announce(msg, false);
+        addActivity(msg);
+      });
+
+      document.getElementById('restart-btn').addEventListener('click', function () {
+        running = true;
+        renderStatus();
+        announce('Server restarted cleanly.', false);
+        addActivity('Server restarted.');
+      });
+
+      function closeSettings() {
+        settingsPanel.classList.add('d-none');
+        if (openSettingsBtn) {
+          openSettingsBtn.setAttribute('aria-expanded', 'false');
+        }
+        syncModalInert();
+        if (openSettingsBtn && !openSettingsBtn.disabled && document.body.contains(openSettingsBtn)) {
+          openSettingsBtn.focus();
+          return;
+        }
+        var fallbackSettingsBtn =
+          document.querySelector('button[aria-controls="settings-panel"]:not([disabled])') ||
+          document.querySelector('#toggle-server-btn:not([disabled])') ||
+          document.getElementById('main-content');
+        if (fallbackSettingsBtn && typeof fallbackSettingsBtn.focus === 'function') {
+          fallbackSettingsBtn.focus();
+        }
+      }
+
+      openSettingsBtn.addEventListener('click', function () {
+        settingsPanel.classList.remove('d-none');
+        openSettingsBtn.setAttribute('aria-expanded', 'true');
+        syncModalInert();
+        settingsPortInput.focus();
+      });
+
+      document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
+      document.getElementById('cancel-settings-btn').addEventListener('click', closeSettings);
+
+      document.getElementById('settings-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var port = Number(settingsPortInput.value);
+        if (!Number.isInteger(port) || port < 1024 || port > 65535 || port === 4321) {
+          announce('Server port must be 1024-65535 and cannot be 4321.', true);
+          return;
+        }
+        document.getElementById('info-port').textContent = String(port);
+        announce('Saved server.properties (port ' + port + ').', false);
+        addActivity('Updated server.properties (port ' + port + ').');
+        closeSettings();
+      });
+
+      document.getElementById('install-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var eulaChecked = document.getElementById('acceptEula').checked;
+        var port = Number(document.getElementById('demo-server-port').value);
+        if (!eulaChecked) {
+          announce('You must accept the Minecraft EULA before installing.', true);
+          return;
+        }
+        if (!Number.isInteger(port) || port < 1024 || port > 65535 || port === 4321) {
+          announce('Server port must be 1024-65535 and cannot be 4321.', true);
+          return;
+        }
+        var ver = versionSelect.value;
+        var compatErr = getDemoEngineError(selectedEngine, ver);
+        if (compatErr) {
+          engineCompatErrorActive = true;
+          announce(compatErr, true);
+          return;
+        }
+        engineCompatErrorActive = false;
+        var javaInfo = JAVA_MAP[ver] || JAVA_MAP['26.4'];
+        document.getElementById('info-version').textContent = ver;
+        document.getElementById('info-java').textContent = javaInfo.label;
+        document.getElementById('info-engine').textContent = selectedEngine;
+        document.getElementById('info-memory').textContent = memoryRange.value + ' GB';
+        document.getElementById('info-port').textContent = String(port);
+        var msg = 'Prepared ' + selectedEngine + ' ' + ver + ' (' + javaInfo.label + ') on port ' + port + '.';
+        announce(msg, false);
+        addActivity(msg);
+      });
+
+      document.getElementById('quick-plugins-btn').addEventListener('click', function () { switchTab('plugins', true); });
+      document.getElementById('quick-install-btn').addEventListener('click', function () { switchTab('install', true); });
+      document.getElementById('quick-backup-btn').addEventListener('click', function () {
+        switchTab('backups', true);
+        createSimulatedBackup('quick-checkpoint');
+      });
+
+      function makeCell(text, cls) {
+        var td = document.createElement('td');
+        if (cls) td.className = cls;
+        td.textContent = text;
+        return td;
+      }
+
+      function makeBtn(label, cls, attrName, attrVal) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cls;
+        btn.textContent = label;
+        btn.setAttribute(attrName, attrVal);
+        return btn;
+      }
+
+      function renderPlugins() {
+        var enabledCount = installedPlugins.filter(function (p) { return p.enabled; }).length;
+        document.getElementById('plugin-stat-total').textContent = String(installedPlugins.length);
+        document.getElementById('plugin-stat-enabled').textContent = String(enabledCount);
+        document.getElementById('plugin-stat-disabled').textContent = String(installedPlugins.length - enabledCount);
+        document.getElementById('info-plugins').textContent = String(installedPlugins.length);
+
+        var filteredInstalled = installedPlugins.filter(function (p) {
+          var matchesSource = sourceFilter === 'All' || p.type === sourceFilter;
+          var matchesState = stateFilter === 'All' || (stateFilter === 'Enabled' ? p.enabled : !p.enabled);
+          return matchesSource && matchesState;
+        });
+        document.getElementById('demo-installed-count').textContent = filteredInstalled.length + ' of ' + installedPlugins.length;
+
+        var tbody = document.getElementById('demo-plugins-tbody');
+        tbody.textContent = '';
+        if (filteredInstalled.length === 0) {
+          var emptyTr = document.createElement('tr');
+          var emptyTd = makeCell(
+            installedPlugins.length === 0
+              ? 'No plugins installed yet.'
+              : 'No installed plugins match the selected filters (source: ' + sourceFilter + ', state: ' + stateFilter + ').',
+            'card-muted-copy'
+          );
+          emptyTd.colSpan = 6;
+          emptyTr.appendChild(emptyTd);
+          tbody.appendChild(emptyTr);
+        }
+        filteredInstalled.forEach(function (p) {
+          var tr = document.createElement('tr');
+          tr.appendChild(makeCell(p.name, 'fw-semibold'));
+          tr.appendChild(makeCell(p.version, 'tabular'));
+          tr.appendChild(makeCell(p.type, ''));
+          tr.appendChild(makeCell(p.sizeMb.toFixed(2) + ' MB', 'tabular'));
+
+          var statusTd = document.createElement('td');
+          var badge = document.createElement('span');
+          badge.className = 'server-status ' + (p.enabled ? 'status-running' : 'status-stopped');
+          badge.textContent = p.enabled ? 'Enabled' : 'Disabled';
+          statusTd.appendChild(badge);
+          tr.appendChild(statusTd);
+
+          var actionsTd = document.createElement('td');
+          actionsTd.className = 'text-end';
+          var wrap = document.createElement('div');
+          wrap.className = 'd-inline-flex gap-2';
+          wrap.appendChild(makeBtn(p.enabled ? 'Disable' : 'Enable', 'btn btn-outline-primary btn-sm', 'data-toggle-plugin', p.name));
+          wrap.appendChild(makeBtn('Delete', 'btn btn-danger btn-sm', 'data-delete-plugin', p.name));
+          actionsTd.appendChild(wrap);
+          tr.appendChild(actionsTd);
+          tbody.appendChild(tr);
+        });
+
+        var filteredCatalog = catalogPlugins.filter(function (p) {
+          var matchesSource = sourceFilter === 'All' || p.type === sourceFilter;
+          var matchesQuery = !catalogQuery || p.name.toLowerCase().indexOf(catalogQuery.toLowerCase()) !== -1;
+          return matchesSource && matchesQuery;
+        });
+        var catBody = document.getElementById('demo-catalog-tbody');
+        catBody.textContent = '';
+        if (filteredCatalog.length === 0) {
+          var emptyCatTr = document.createElement('tr');
+          var emptyCatTd = makeCell('No matching plugins found for source filter ' + sourceFilter + '.', 'card-muted-copy');
+          emptyCatTd.colSpan = 4;
+          emptyCatTr.appendChild(emptyCatTd);
+          catBody.appendChild(emptyCatTr);
+        }
+        filteredCatalog.forEach(function (p) {
+          var tr = document.createElement('tr');
+          tr.appendChild(makeCell(p.name, 'fw-semibold'));
+          tr.appendChild(makeCell(p.type, ''));
+          tr.appendChild(makeCell(p.version, 'tabular'));
+          var actionTd = document.createElement('td');
+          actionTd.className = 'text-end';
+          actionTd.appendChild(makeBtn('Install', 'btn btn-success btn-sm', 'data-install-plugin', p.name));
+          tr.appendChild(actionTd);
+          catBody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('demo-plugin-search-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        catalogQuery = document.getElementById('demo-plugin-search').value.trim();
+        renderPlugins();
+        announce(catalogQuery ? 'Filtered catalog for "' + catalogQuery + '".' : 'Showing full catalog.', false);
+      });
+
+      document.querySelectorAll('.plugin-preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          catalogQuery = btn.getAttribute('data-preset');
+          document.getElementById('demo-plugin-search').value = catalogQuery;
+          renderPlugins();
+          announce('Filtered catalog for "' + catalogQuery + '".', false);
+        });
+      });
+
+      document.querySelectorAll('.plugin-source-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          sourceFilter = btn.getAttribute('data-source');
+          document.querySelectorAll('.plugin-source-btn').forEach(function (b) {
+            var isAct = b === btn;
+            b.setAttribute('aria-pressed', String(isAct));
+            b.className = 'btn btn-sm plugin-source-btn ' + (isAct ? 'btn-primary' : 'btn-outline-primary');
+          });
+          renderPlugins();
+        });
+      });
+
+      document.querySelectorAll('.plugin-state-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stateFilter = btn.getAttribute('data-state');
+          document.querySelectorAll('.plugin-state-btn').forEach(function (b) {
+            var isAct = b === btn;
+            b.setAttribute('aria-pressed', String(isAct));
+            b.className = 'btn btn-sm plugin-state-btn ' + (isAct ? 'btn-primary' : 'btn-outline-primary');
+          });
+          renderPlugins();
+        });
+      });
+
+      document.getElementById('panel-plugins').addEventListener('click', function (event) {
+        var toggleName = event.target.getAttribute('data-toggle-plugin');
+        var deleteName = event.target.getAttribute('data-delete-plugin');
+        var installName = event.target.getAttribute('data-install-plugin');
+        if (toggleName) {
+          installedPlugins = installedPlugins.map(function (p) {
+            if (p.name === toggleName) {
+              var next = !p.enabled;
+              announce((next ? 'Enabled ' : 'Disabled ') + p.name + '.', false);
+              return Object.assign({}, p, { enabled: next });
+            }
+            return p;
+          });
+          renderPlugins();
+        } else if (deleteName) {
+          installedPlugins = installedPlugins.filter(function (p) { return p.name !== deleteName; });
+          announce('Deleted ' + deleteName + '.', false);
+          renderPlugins();
+        } else if (installName) {
+          var exists = installedPlugins.some(function (p) { return p.name === installName; });
+          if (!exists) {
+            var found = catalogPlugins.find(function (p) { return p.name === installName; });
+            if (found) {
+              installedPlugins.unshift(Object.assign({}, found, { enabled: true }));
+              announce('Installed ' + found.name + ' (' + found.version + ').', false);
+              addActivity('Installed plugin ' + found.name + '.');
+              renderPlugins();
+            }
+          } else {
+            announce(installName + ' is already installed.', false);
+          }
+        }
+      });
+
+      function closeRestoreDialog(message) {
+        var targetBackupName = pendingRestoreBackup;
+        restoreDialog.classList.add('d-none');
+        pendingRestoreBackup = null;
+        syncModalInert();
+        if (message) announce(message, false);
+        if (
+          restoreTriggerEl &&
+          typeof restoreTriggerEl.focus === 'function' &&
+          !restoreTriggerEl.disabled &&
+          document.body.contains(restoreTriggerEl)
+        ) {
+          restoreTriggerEl.focus();
+          restoreTriggerEl = null;
+          return;
+        }
+        restoreTriggerEl = null;
+        var fallbackBtn = null;
+        if (targetBackupName) {
+          Array.prototype.slice.call(document.querySelectorAll('#demo-backups-tbody button:not([disabled])')).forEach(function (btn) {
+            if (!fallbackBtn && btn.getAttribute('data-restore-backup') === targetBackupName) {
+              fallbackBtn = btn;
+            }
+          });
+        }
+        if (!fallbackBtn) {
+          fallbackBtn = document.querySelector('#demo-backups-tbody button:not([disabled])') || document.getElementById('demo-backup-label');
+        }
+        if (fallbackBtn && typeof fallbackBtn.focus === 'function') {
+          fallbackBtn.focus();
+        }
+      }
+
+      function createSimulatedBackup(rawLabel) {
+        var stamp = new Date().toISOString().slice(0, 19).replace('T', '_').replace(/:/g, '-');
+        var suffix = rawLabel ? '_' + rawLabel.replace(/[^a-zA-Z0-9._-]/g, '-') : '';
+        var name = stamp + suffix + '.zip';
+        var hex = Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2) + '0000000000000000000000000000000000000000';
+        backups.unshift({
+          name: name,
+          sizeMb: 214.6,
+          sha256: hex.slice(0, 64),
+          created: new Date().toISOString().slice(0, 16).replace('T', ' ')
+        });
+        renderBackups();
+        announce('Created atomic snapshot ' + name + '.', false);
+        addActivity('Created atomic snapshot ' + name + '.');
+      }
+
+      function renderBackups() {
+        var totalMb = backups.reduce(function (sum, b) { return sum + b.sizeMb; }, 0);
+        document.getElementById('backup-stat-count').textContent = String(backups.length);
+        document.getElementById('backup-stat-size').textContent = totalMb.toFixed(2) + ' MB';
+        document.getElementById('backup-stat-sha').textContent = backups.length ? backups[0].sha256.slice(0, 12) : 'None';
+        document.getElementById('info-backups').textContent = String(backups.length);
+
+        var tbody = document.getElementById('demo-backups-tbody');
+        tbody.textContent = '';
+        if (backups.length === 0) {
+          var emptyBkTr = document.createElement('tr');
+          var emptyBkTd = makeCell('No snapshots stored yet.', 'card-muted-copy');
+          emptyBkTd.colSpan = 5;
+          emptyBkTr.appendChild(emptyBkTd);
+          tbody.appendChild(emptyBkTr);
+        }
+        backups.forEach(function (b) {
+          var tr = document.createElement('tr');
+          var copyLabel = copiedBackupName === b.name ? 'Copied' : 'Copy SHA-256';
+          tr.appendChild(makeCell(b.name, 'fw-semibold'));
+          tr.appendChild(makeCell(b.sizeMb.toFixed(2) + ' MB', 'tabular'));
+
+          var shaTd = document.createElement('td');
+          var shaWrap = document.createElement('div');
+          shaWrap.className = 'd-inline-flex align-items-center gap-2';
+          var codeEl = document.createElement('code');
+          codeEl.textContent = b.sha256.slice(0, 12);
+          shaWrap.appendChild(codeEl);
+          shaWrap.appendChild(makeBtn(copyLabel, 'btn btn-outline-secondary btn-sm', 'data-copy-sha', b.name));
+          shaTd.appendChild(shaWrap);
+          tr.appendChild(shaTd);
+
+          tr.appendChild(makeCell(b.created, 'tabular'));
+
+          var actTd = document.createElement('td');
+          actTd.className = 'text-end';
+          var actWrap = document.createElement('div');
+          actWrap.className = 'd-inline-flex gap-2';
+          actWrap.appendChild(makeBtn('Restore', 'btn btn-success btn-sm', 'data-restore-backup', b.name));
+          actWrap.appendChild(makeBtn('Delete', 'btn btn-danger btn-sm', 'data-delete-backup', b.name));
+          actTd.appendChild(actWrap);
+          tr.appendChild(actTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function isDialogVisible(dialogEl) {
+        if (!dialogEl || dialogEl.classList.contains('d-none')) return false;
+        var parentPanel = dialogEl.closest('[role="tabpanel"]');
+        return !parentPanel || !parentPanel.classList.contains('d-none');
+      }
+
+      function getActiveDialog() {
+        if (isDialogVisible(restoreDialog)) return restoreDialog;
+        if (isDialogVisible(settingsPanel)) return settingsPanel;
+        return null;
+      }
+
+      function syncModalInert() {
+        Array.prototype.slice.call(document.querySelectorAll('[data-demo-modal-inert]')).forEach(function (el) {
+          el.removeAttribute('inert');
+          el.removeAttribute('data-demo-modal-inert');
+          el.inert = false;
+        });
+        var activeDialog = getActiveDialog();
+        if (!activeDialog) return;
+        var cursor = activeDialog;
+        while (cursor && cursor !== document.body && cursor.parentElement) {
+          var parent = cursor.parentElement;
+          Array.prototype.slice.call(parent.children).forEach(function (sibling) {
+            if (
+              sibling === cursor ||
+              sibling.tagName === 'SCRIPT' ||
+              sibling.tagName === 'STYLE' ||
+              sibling.getAttribute('role') === 'status' ||
+              sibling.getAttribute('role') === 'alert' ||
+              sibling.hasAttribute('aria-live')
+            ) {
+              return;
+            }
+            if (!sibling.hasAttribute('inert')) {
+              sibling.setAttribute('inert', '');
+              sibling.setAttribute('data-demo-modal-inert', 'true');
+              sibling.inert = true;
+            }
+          });
+          cursor = parent;
+        }
+      }
+
+      function focusInsideActiveDialog(activeDialog) {
+        if (!activeDialog) return;
+        var firstFocusable = activeDialog.querySelector(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (firstFocusable) {
+          firstFocusable.focus();
+        } else {
+          activeDialog.focus();
+        }
+      }
+
+      document.addEventListener('focusin', function (event) {
+        var activeDialog = getActiveDialog();
+        if (!activeDialog && document.querySelector('[data-demo-modal-inert]')) {
+          syncModalInert();
+        }
+        if (activeDialog && event.target && !activeDialog.contains(event.target)) {
+          focusInsideActiveDialog(activeDialog);
+        }
+      }, true);
+
+      function blockOutsideModalEvent(event) {
+        var activeDialog = getActiveDialog();
+        if (!activeDialog && document.querySelector('[data-demo-modal-inert]')) {
+          syncModalInert();
+        }
+        if (activeDialog && event.target && !activeDialog.contains(event.target)) {
+          event.preventDefault();
+          event.stopPropagation();
+          focusInsideActiveDialog(activeDialog);
+        }
+      }
+      document.addEventListener('mousedown', blockOutsideModalEvent, true);
+      document.addEventListener('click', blockOutsideModalEvent, true);
+
+      document.querySelectorAll('.backup-label-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (getActiveDialog()) return;
+          var input = document.getElementById('demo-backup-label');
+          input.value = btn.getAttribute('data-label');
+          input.focus();
+        });
+      });
+
+      document.getElementById('demo-backup-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (getActiveDialog()) return;
+        var input = document.getElementById('demo-backup-label');
+        createSimulatedBackup(input.value.trim());
+        input.value = '';
+      });
+
+      document.getElementById('panel-backups').addEventListener('click', function (event) {
+        if (getActiveDialog() && !getActiveDialog().contains(event.target)) return;
+        var copyName = event.target.getAttribute('data-copy-sha');
+        var restoreName = event.target.getAttribute('data-restore-backup');
+        var deleteName = event.target.getAttribute('data-delete-backup');
+        if (copyName) {
+          var target = backups.find(function (b) { return b.name === copyName; });
+          if (target) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(target.sha256).catch(function () {});
+            }
+            copiedBackupName = target.name;
+            renderBackups();
+            announce('Copied SHA-256 checksum for ' + target.name + '.', false);
+          }
+        } else if (restoreName) {
+          pendingRestoreBackup = restoreName;
+          restoreTriggerEl = event.target;
+          document.getElementById('demo-restore-summary').textContent = 'Restore workspace from ' + restoreName + '?';
+          restoreDialog.classList.remove('d-none');
+          syncModalInert();
+          restoreCancelBtn.focus();
+        } else if (deleteName) {
+          backups = backups.filter(function (b) { return b.name !== deleteName; });
+          renderBackups();
+          announce('Deleted snapshot ' + deleteName + '.', false);
+        }
+      });
+
+      restoreCancelBtn.addEventListener('click', function () {
+        closeRestoreDialog('Restore cancelled.');
+      });
+
+      document.getElementById('demo-restore-confirm').addEventListener('click', function () {
+        var name = pendingRestoreBackup;
+        closeRestoreDialog('Restored ' + name + ' via atomic staging swap.');
+        addActivity('Restored atomic snapshot ' + name + '.');
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          if (isDialogVisible(restoreDialog)) {
+            event.preventDefault();
+            closeRestoreDialog('Restore cancelled.');
+          } else if (isDialogVisible(settingsPanel)) {
+            event.preventDefault();
+            closeSettings();
+          }
+          return;
+        }
+        if (event.key === 'Tab') {
+          var activeDialog = isDialogVisible(restoreDialog)
+            ? restoreDialog
+            : (isDialogVisible(settingsPanel) ? settingsPanel : null);
+          if (activeDialog) {
+            var focusables = Array.prototype.slice.call(
+              activeDialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+            );
+            if (focusables.length === 0) {
+              event.preventDefault();
+              activeDialog.focus();
+              return;
+            }
+            var first = focusables[0];
+            var last = focusables[focusables.length - 1];
+            if (!activeDialog.contains(document.activeElement) || document.activeElement === activeDialog) {
+              event.preventDefault();
+              (event.shiftKey ? last : first).focus();
+            } else if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      });
+
+      updateJvmPreview();
+      renderPlugins();
+      renderBackups();
+    })();
+  </script>
+</body>
+</html>
